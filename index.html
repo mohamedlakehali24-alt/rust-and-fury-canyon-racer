@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust &amp; Fury — Desert Canyon Racer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a110b'/%3E%3Cpath d='M8 23L16 7l8 16H8z' fill='%23e86f24'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%232ea5a2'/%3E%3C/svg%3E" />
+  <meta name="description" content="Mad Max style 3D desert canyon racing game built in Three.js with procedural PBR sand, cracked rock normal maps, subsurface-scattered flag, planar reflections, caustics, volumetric dust fog, emissive bloom, and ACES filmic tone mapping." />
+</head>
+<body>
+  <div id="game-root">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Subtle cinematic vignette + heat/nitro edge tint -->
+    <div id="screen-fx"></div>
+
+    <!-- Top HUD: Race Position & Lap Progress -->
+    <header id="hud-top" aria-label="Race telemetry">
+      <div class="hud-plate position-plate" id="position-plate">
+        <span class="plate-label">POS</span>
+        <div class="pos-readout">
+          <span id="hud-pos-num" class="pos-num">4</span>
+          <span id="hud-pos-suf" class="pos-suf">TH</span>
+          <span class="pos-total">/ 4</span>
+        </div>
+      </div>
+
+      <div class="hud-center-strip">
+        <div class="lap-badge">
+          <span class="plate-label">LAP</span>
+          <span id="hud-lap" class="lap-num">1 / 2</span>
+        </div>
+        <div class="track-progress-wrap" aria-hidden="true">
+          <div id="track-progress-bar" class="track-progress-fill"></div>
+        </div>
+        <div id="hud-timer" class="timer-readout">00:00.0</div>
+      </div>
+
+      <div class="hud-plate controls-plate">
+        <span class="key-hint"><kbd>▲</kbd><kbd>▼</kbd><kbd>◀</kbd><kbd>▶</kbd> DRIVE</span>
+        <span class="key-hint"><kbd>SPACE</kbd> NITRO</span>
+      </div>
+    </header>
+
+    <!-- Countdown Banner -->
+    <div id="countdown-overlay" class="countdown-overlay hidden" aria-live="polite">
+      <span id="countdown-text">3</span>
+    </div>
+
+    <!-- Wrong way / Status flash -->
+    <div id="status-banner" class="status-banner hidden">WRONG WAY</div>
+
+    <!-- Bottom Right HUD: Analog-Digital Speedometer & Nitro -->
+    <section id="hud-bottom-right" aria-label="Speedometer and nitro">
+      <div class="speedo-wrap">
+        <svg id="speedo-svg" viewBox="0 0 220 220" width="196" height="196">
+          <defs>
+            <linearGradient id="speedoArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3da7a4" />
+              <stop offset="55%" stop-color="#e59138" />
+              <stop offset="100%" stop-color="#ff4824" />
+            </linearGradient>
+            <filter id="glowOrange" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- Outer riveted steel bezel -->
+          <circle cx="110" cy="110" r="102" fill="rgba(16,12,10,0.72)" stroke="#6c523c" stroke-width="3.5" />
+          <circle cx="110" cy="110" r="93" fill="none" stroke="rgba(220,160,105,0.22)" stroke-width="1.2" />
+          <!-- Track arc -->
+          <path d="M 41 169 A 90 90 0 1 1 179 169" fill="none" stroke="rgba(255,210,165,0.12)" stroke-width="10" stroke-linecap="butt" />
+          <!-- Active speed arc -->
+          <path id="speedo-arc" d="M 41 169 A 90 90 0 1 1 179 169" fill="none" stroke="url(#speedoArcGrad)" stroke-width="10" stroke-linecap="butt" stroke-dasharray="405" stroke-dashoffset="405" filter="url(#glowOrange)" />
+          <!-- Tick marks injected by JS -->
+          <g id="speedo-ticks"></g>
+          <!-- Needle -->
+          <g id="speedo-needle" transform="rotate(-128 110 110)">
+            <polygon points="107,118 113,118 110,30" fill="#ff542e" />
+            <circle cx="110" cy="110" r="11" fill="#2a211c" stroke="#d49354" stroke-width="2.5" />
+            <circle cx="110" cy="110" r="4" fill="#ff7d3b" />
+          </g>
+        </svg>
+        <div class="speedo-readout">
+          <span id="hud-speed">0</span>
+          <span class="speedo-unit">KM/H</span>
+          <span id="hud-gear" class="speedo-gear">N</span>
+        </div>
+      </div>
+
+      <div class="nitro-bar-panel">
+        <div class="nitro-header">
+          <span class="plate-label">NITRO</span>
+          <span id="hud-nitro-pct" class="nitro-pct">100%</span>
+        </div>
+        <div class="nitro-track">
+          <div id="hud-nitro-fill" class="nitro-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Start Overlay (single car, single camera, one race) -->
+    <div id="start-overlay" class="overlay-screen">
+      <div class="overlay-content">
+        <h1 class="game-title">RUST <span>&amp;</span> FURY</h1>
+        <p class="game-sub">CANYON SPRINT · 2 LAPS · 4 WAR-RIGS</p>
+        <button id="btn-start" type="button" class="action-btn">IGNITE ENGINE</button>
+        <div class="start-keys">
+          <span><kbd>↑</kbd> Throttle</span>
+          <span><kbd>↓</kbd> Brake / Reverse</span>
+          <span><kbd>←</kbd><kbd>→</kbd> Steer</span>
+          <span><kbd>SPACE</kbd> Nitro Boost</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Finish Overlay -->
+    <div id="finish-overlay" class="overlay-screen hidden">
+      <div class="overlay-content">
+        <p class="finish-kicker">RACE COMPLETE</p>
+        <h2 id="finish-place" class="finish-place">1ST</h2>
+        <div class="finish-stats">
+          <div class="f-stat">
+            <span class="plate-label">TOTAL TIME</span>
+            <span id="finish-time">00:00.0</span>
+          </div>
+          <div class="f-stat">
+            <span class="plate-label">TOP SPEED</span>
+            <span id="finish-top-speed">0 KM/H</span>
+          </div>
+        </div>
+        <button id="btn-restart" type="button" class="action-btn">RACE AGAIN</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
