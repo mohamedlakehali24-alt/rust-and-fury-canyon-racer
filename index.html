@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Rust &amp; Fury — Desert Canyon Racer</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a110b'/%3E%3Cpath d='M8 23L16 7l8 16H8z' fill='%23e86f24'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%232ea5a2'/%3E%3C/svg%3E" />
   <meta name="description" content="Mad Max style 3D desert canyon racing game built in Three.js with procedural PBR sand, cracked rock normal maps, subsurface-scattered flag, planar reflections, caustics, volumetric dust fog, emissive bloom, and ACES filmic tone mapping." />
@@ -101,6 +101,21 @@
         </div>
       </div>
     </section>
+
+    <!-- Multi-touch Mobile Controls (auto-shown on touch screens during race) -->
+    <div id="touch-controls" aria-label="Touch driving controls">
+      <div class="touch-left-pad">
+        <button id="t-left" type="button" class="touch-btn steer-btn" aria-label="Steer Left">◀</button>
+        <button id="t-right" type="button" class="touch-btn steer-btn" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-right-pad">
+        <button id="t-nitro" type="button" class="touch-btn nitro-btn" aria-label="Nitro Boost">NITRO</button>
+        <div class="touch-pedals">
+          <button id="t-brake" type="button" class="touch-btn brake-btn" aria-label="Brake or Reverse">BRK</button>
+          <button id="t-gas" type="button" class="touch-btn gas-btn" aria-label="Throttle">GAS</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Start Overlay (single car, single camera, one race) -->
     <div id="start-overlay" class="overlay-screen">

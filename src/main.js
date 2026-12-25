@@ -80,7 +80,13 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: 'high-performance',
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const isTouchDevice =
+  window.matchMedia('(pointer: coarse)').matches ||
+  'ontouchstart' in window ||
+  navigator.maxTouchPoints > 0;
+if (isTouchDevice) document.body.classList.add('is-touch');
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouchDevice ? 1.4 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -411,6 +417,38 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => setKey(e.code, false));
 
+// Auto-reveal touch controls if a touch event fires in Android WebView
+window.addEventListener('touchstart', () => {
+  document.body.classList.add('is-touch');
+}, { once: true, passive: true });
+
+function bindTouchBtn(id, keyProp) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const press = (e) => {
+    e.preventDefault();
+    keys[keyProp] = true;
+    el.classList.add('pressed');
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  };
+  const release = (e) => {
+    if (e) e.preventDefault();
+    keys[keyProp] = false;
+    el.classList.remove('pressed');
+  };
+  el.addEventListener('pointerdown', press);
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+bindTouchBtn('t-left', 'left');
+bindTouchBtn('t-right', 'right');
+bindTouchBtn('t-gas', 'up');
+bindTouchBtn('t-brake', 'down');
+bindTouchBtn('t-nitro', 'nitro');
+
 btnStart.addEventListener('click', startRace);
 btnRestart.addEventListener('click', startRace);
 
@@ -479,7 +517,8 @@ function startRace() {
   countdownTimer = 2.8;
   lastCountStep = '';
   gameState = 'countdown';
-  document.body.classList.remove('on-title');
+  keys.up = keys.down = keys.left = keys.right = keys.nitro = false;
+  document.body.classList.remove('on-title', 'on-finished');
   startOverlay.classList.add('hidden');
   finishOverlay.classList.add('hidden');
   statusBanner.classList.add('hidden');
@@ -804,6 +843,9 @@ function getRacePosition() {
 
 function triggerFinish() {
   gameState = 'finished';
+  keys.up = keys.down = keys.left = keys.right = keys.nitro = false;
+  document.querySelectorAll('.touch-btn.pressed').forEach((b) => b.classList.remove('pressed'));
+  document.body.classList.add('on-finished');
   const pos = getRacePosition();
   audio.playFinish();
   finishPlace.textContent = `${pos}${ordinal(pos)}`;

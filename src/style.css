@@ -484,6 +484,153 @@ body.on-title #hud-bottom-right {
   color: #fff2dc;
 }
 
+/* Touch controls (auto-enabled on touch screens / Android APK) */
+#touch-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+body.is-touch:not(.on-title):not(.on-finished) #touch-controls {
+  display: flex;
+}
+
+body.is-touch .controls-plate,
+body.is-touch .start-keys {
+  display: none !important;
+}
+
+body.is-touch #hud-bottom-right {
+  top: max(12px, env(safe-area-inset-top));
+  bottom: auto;
+  right: max(16px, env(safe-area-inset-right));
+  align-items: flex-end;
+  gap: 5px;
+}
+
+body.is-touch .speedo-wrap {
+  width: 120px;
+  height: 120px;
+}
+
+body.is-touch .speedo-wrap svg {
+  width: 120px;
+  height: 120px;
+}
+
+body.is-touch #hud-speed {
+  font-size: 26px;
+}
+
+body.is-touch .speedo-readout {
+  padding-bottom: 18px;
+}
+
+body.is-touch .speedo-gear {
+  top: 29px;
+  right: 28px;
+  font-size: 11px;
+}
+
+body.is-touch .nitro-bar-panel {
+  width: 120px;
+  padding: 5px 8px;
+}
+
+.touch-left-pad,
+.touch-right-pad {
+  display: flex;
+  pointer-events: none;
+}
+
+.touch-left-pad {
+  gap: 14px;
+  align-items: flex-end;
+}
+
+.touch-right-pad {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.touch-pedals {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.touch-btn {
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Impact', 'Arial Narrow', sans-serif;
+  letter-spacing: 0.1em;
+  color: #fff0d8;
+  background: linear-gradient(160deg, rgba(32, 20, 14, 0.72), rgba(16, 10, 7, 0.62));
+  border: 2px solid rgba(226, 152, 84, 0.58);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 224, 186, 0.2);
+  backdrop-filter: blur(4px);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.06s ease, background 0.06s ease, border-color 0.06s ease;
+}
+
+.touch-btn.pressed {
+  transform: scale(0.92);
+  border-color: #ffbe66;
+  background: linear-gradient(160deg, rgba(220, 104, 34, 0.78), rgba(120, 44, 14, 0.72));
+}
+
+.steer-btn {
+  width: 74px;
+  height: 74px;
+  font-size: 28px;
+}
+
+.gas-btn {
+  width: 86px;
+  height: 86px;
+  font-size: 22px;
+  border-color: rgba(70, 194, 188, 0.75);
+}
+
+.gas-btn.pressed {
+  border-color: #7bf0ea;
+  background: linear-gradient(160deg, rgba(46, 168, 162, 0.85), rgba(20, 92, 92, 0.78));
+}
+
+.brake-btn {
+  width: 68px;
+  height: 68px;
+  font-size: 18px;
+}
+
+.nitro-btn {
+  width: 112px;
+  height: 50px;
+  font-size: 19px;
+  border-color: rgba(255, 118, 46, 0.85);
+  background: linear-gradient(160deg, rgba(168, 62, 18, 0.74), rgba(56, 22, 10, 0.68));
+  color: #ffdcb0;
+}
+
+.nitro-btn.pressed {
+  border-color: #82e6ff;
+  background: linear-gradient(160deg, rgba(48, 178, 255, 0.86), rgba(210, 88, 24, 0.82));
+  box-shadow: 0 0 22px rgba(80, 205, 255, 0.7);
+}
+
 /* Responsive adjustments */
 @media (max-width: 640px) {
   #hud-top {
@@ -519,3 +666,40 @@ body.on-title #hud-bottom-right {
     width: 148px;
   }
 }
+
+@media (max-height: 500px) {
+  #hud-top {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .position-plate {
+    padding: 6px 12px;
+    min-width: 96px;
+  }
+  .pos-num {
+    font-size: 32px;
+  }
+  .hud-center-strip {
+    padding: 5px 14px;
+    min-width: 160px;
+  }
+  .track-progress-wrap {
+    width: 135px;
+  }
+  body.is-touch .hud-center-strip {
+    margin-right: 110px;
+  }
+  .overlay-screen {
+    padding-top: 4vh;
+  }
+  .game-title {
+    font-size: 40px;
+  }
+  .action-btn {
+    margin-top: 12px;
+    padding: 10px 32px;
+    font-size: 20px;
+  }
+}
+
